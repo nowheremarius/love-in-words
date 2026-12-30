@@ -48,7 +48,19 @@ function connect() {
   if (tg.isVersionAtLeast('7.10')) tg.setBottomBarColor('#000000')
   tg.ready()
   tg.expand()
-  if (tg.isVersionAtLeast('8.0') && !tg.isFullscreen) tg.requestFullscreen()
+  const param = tg.initDataUnsafe.start_param || new URLSearchParams(location.search).get('tgWebAppStartParam')
+  const share = /^share_([A-Za-z0-9_-]{1,256})$/.exec(param)
+  if (share && tg.isVersionAtLeast('8.0')) {
+    const button = tg.MainButton
+    button.setText('Выбрать чат').show()
+    button.onClick(() => {
+      button.disable()
+      tg.shareMessage(share[1], sent => {
+        button.enable()
+        if (sent) tg.close()
+      })
+    })
+  } else if (tg.isVersionAtLeast('8.0') && !tg.isFullscreen) tg.requestFullscreen()
   resize()
 }
 resize()
